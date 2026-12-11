@@ -1,0 +1,4 @@
+{% load dawrak %}<a class="biz" href="{% url 'business_detail' b.pk %}">{% if b.logo %}<img class="biz-logo" src="{{ b.logo.url }}" alt="شعار {{ b.name|without_emoji }}">{% else %}<div class="biz-ico">{% category_icon b.category.name b.category.icon %}</div>{% endif %}
+<div><h3>{{ b.name|without_emoji }}</h3><p class="muted" style="margin:0">{{ b.display_category_name|without_emoji }} · {{ b.address|default:b.city|without_emoji }}</p>
+<div class="meta"><span class="rate">{% if b.rating %}{% icon "star" %} {{ b.rating|floatformat:1 }}{% else %}جديد{% endif %}</span>
+<span class="pill {% if b.waiting == 0 %}ok{% endif %}">{% if b.waiting == 0 %}مفيش انتظار{% else %}{{ b.waiting }} في الانتظار{% endif %}</span></div></div></a>

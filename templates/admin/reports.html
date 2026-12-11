@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load dawrak %}{% block content %}
+<div class="page-head"><h1>البلاغات والشكاوى</h1></div>{% include "partials/admin_nav.html" %}
+{% for r in items %}<div class="card"><b>{{ r.business.name|default:"—"|without_emoji }}</b> <span class="muted">من {{ r.reporter.username|without_emoji }} · {{ r.created_at|date:"j/n H:i" }}</span><p>{{ r.message|without_emoji }}</p>
+{% if r.is_resolved %}<span class="badge st-COMPLETED">تم الحل</span>{% else %}<form method="post" action="{% url 'admin_report_resolve' r.pk %}">{% csrf_token %}<button class="btn sm">تم الحل</button></form>{% endif %}</div>
+{% empty %}<div class="card empty"><div class="big">{% icon "check-circle" %}</div><p>لا توجد بلاغات</p></div>{% endfor %}
+{% if items.has_other_pages %}<nav class="pagination">{% if items.has_previous %}<a href="?page={{ items.previous_page_number }}">السابق</a>{% endif %}<span>صفحة {{ items.number }} من {{ items.paginator.num_pages }}</span>{% if items.has_next %}<a href="?page={{ items.next_page_number }}">التالي</a>{% endif %}</nav>{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load dawrak %}{% block content %}
+<div class="page-head"><h1>الأنشطة</h1></div>{% include "partials/admin_nav.html" %}
+<div class="subnav"><a class="{% if not st %}on{% endif %}" href="?">الكل</a><a class="{% if st == 'PENDING' %}on{% endif %}" href="?status=PENDING">قيد المراجعة</a><a class="{% if st == 'APPROVED' %}on{% endif %}" href="?status=APPROVED">معتمد</a><a class="{% if st == 'SUSPENDED' %}on{% endif %}" href="?status=SUSPENDED">موقوف</a><a class="{% if st == 'REJECTED' %}on{% endif %}" href="?status=REJECTED">مرفوض</a></div>
+<div class="card table-wrap"><table><tr><th>النشاط</th><th>الفئة</th><th>المالك</th><th>الحالة</th><th>إجراء</th></tr>
+{% for b in items %}<tr><td>{{ b.name|without_emoji }}</td><td>{{ b.display_category_name|without_emoji }}</td><td>{{ b.owner.username|without_emoji }}</td><td><span class="badge st-{{ b.status }}">{{ b.status|ar_status }}</span></td><td><div class="row" style="margin:0">
+{% if b.status != "APPROVED" %}<form class="inline" method="post" action="{% url 'admin_business_action' b.pk 'approve' %}">{% csrf_token %}<button class="btn sm">اعتماد</button></form>{% endif %}
+{% if b.status == "APPROVED" %}<form class="inline" method="post" action="{% url 'admin_business_action' b.pk 'suspend' %}">{% csrf_token %}<button class="btn sm alt">إيقاف</button></form>{% endif %}
+{% if b.status == "PENDING" %}<form class="inline" method="post" action="{% url 'admin_business_action' b.pk 'reject' %}">{% csrf_token %}<button class="btn sm danger">رفض</button></form>{% endif %}</div></td></tr>
+{% empty %}<tr><td colspan="5" class="empty-line">لا توجد أنشطة</td></tr>{% endfor %}</table></div>
+{% if items.has_other_pages %}<nav class="pagination">{% if items.has_previous %}<a href="?status={{ st }}&page={{ items.previous_page_number }}">السابق</a>{% endif %}<span>صفحة {{ items.number }} من {{ items.paginator.num_pages }}</span>{% if items.has_next %}<a href="?status={{ st }}&page={{ items.next_page_number }}">التالي</a>{% endif %}</nav>{% endif %}
+{% endblock %}

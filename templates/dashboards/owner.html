@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load dawrak %}{% block content %}
+<div class="dashboard-layout"><aside class="dashboard-sidebar"><p class="sidebar-label">إدارة النشاط</p><a class="sidebar-link is-active" href="{% url 'owner_dashboard' %}">{% icon "grid" %} نظرة عامة</a><a class="sidebar-link" href="{% url 'create_business' %}">{% icon "plus" %} إضافة نشاط</a><p class="sidebar-label">أنشطتي</p>{% for biz in businesses %}<a class="sidebar-link business-link" href="{% url 'manage_business' biz.pk %}">{% category_icon biz.display_category_name biz.category.icon %}<span>{{ biz.name|without_emoji }}</span></a><div class="sidebar-sub"><a href="{% url 'manage_business' biz.pk %}">الخدمات والموظفين</a><a href="{% url 'owner_bookings' biz.pk %}">الحجوزات</a></div>{% empty %}<p class="muted sidebar-empty">أنشطتك المسجلة هتظهر هنا.</p>{% endfor %}</aside><div class="dashboard-main">
+<div class="page-head"><h1>{% icon "store" %} لوحة النشاط</h1><p class="muted">إدارة طابور اليوم — بيتحدّث تلقائيًا</p></div>
+<div class="row"><a class="btn sm alt icon-button" href="{% url 'create_business' %}">{% icon "plus" %} إضافة نشاط جديد</a></div>
+{% if businesses|length > 1 %}<form method="get" class="business-switcher">{% icon "store" %}<label for="business-switch">اختار النشاط</label><select id="business-switch" name="business" onchange="this.form.submit()"><option value="">كل أنشطتي</option>{% for biz in businesses %}<option value="{{ biz.pk }}" {% if selected_id == biz.pk|stringformat:"s" %}selected{% endif %}>{{ biz.name|without_emoji }}</option>{% endfor %}</select></form>{% endif %}
+<div id="queues">
+{% for r in rows %}<section class="owner-business" id="business-{{ r.b.pk }}" data-owner-business="{{ r.b.pk }}"><h2 class="sec">{% category_icon r.b.display_category_name r.b.category.icon %} <span>{{ r.b.name|without_emoji }}</span><small class="business-category">{{ r.b.display_category_name|without_emoji }}</small> <span class="badge st-{{ r.b.status }}">{{ r.b.status|ar_status }}</span> <span class="badge {% if r.queue_open %}st-APPROVED{% else %}st-CANCELLED{% endif %}">{% if r.queue_open %}الطابور مفتوح{% else %}الطابور مغلق{% endif %}</span></h2>
+{% if r.b.status == "PENDING" %}<p class="msg">نشاطك قيد المراجعة، هيظهر للعملاء بعد اعتماد الإدارة.</p>{% elif r.b.status == "REJECTED" or r.b.status == "SUSPENDED" %}<p class="msg error">النشاط {{ r.b.status|ar_status }} — تواصل مع الإدارة.</p>{% endif %}
+<div class="row">
+{% if r.b.status == "APPROVED" %}
+<form class="inline" method="post" action="{% url 'queue_action' r.b.pk 'call-next' %}">{% csrf_token %}<button class="btn sm icon-button">{% icon "megaphone" %} نادِ التالي</button></form>
+{% endif %}
+<form class="inline" method="post" action="{% url 'queue_action' r.b.pk 'toggle' %}">{% csrf_token %}<button class="btn sm alt">{% if r.queue_open %}إغلاق الطابور{% else %}فتح الطابور{% endif %}</button></form>
+<form class="inline" method="post" action="{% url 'queue_action' r.b.pk 'add-demo' %}">{% csrf_token %}<button class="btn sm alt icon-button">{% icon "plus" %} عميل تجريبي</button></form>
+<a class="btn sm alt icon-button" href="{% url 'manage_business' r.b.pk %}">{% icon "settings" %} إدارة النشاط</a><a class="btn sm alt icon-button" href="{% url 'owner_bookings' r.b.pk %}">{% icon "ticket" %} الحجوزات</a></div>
+<div class="stats"><div class="stat"><b data-stat="waiting">{{ r.waiting }}</b><span>في الانتظار</span></div><div class="stat"><b>{{ r.done }}</b><span>حجوزات مكتملة</span></div>
+<div class="stat"><b data-stat="bookings-today">{{ r.bookings_today }}</b><span>حجوزات مسجلة اليوم</span></div><div class="stat"><b>{{ r.cancelled }}</b><span>حجوزات ملغاة</span></div>
+<div class="stat"><b>~{{ r.average_wait }}</b><span>متوسط الانتظار (دقيقة)</span></div><div class="stat"><b data-stat="demo">{{ r.demo_today }}</b><span>تذاكر تجريبية اليوم</span></div>
+<div class="stat"><b>{% if r.rating %}{{ r.rating|floatformat:1 }}{% else %}—{% endif %}</b><span>التقييم</span></div></div>
+<div class="card table-wrap"><table><tr><th>#</th><th>العميل</th><th>الخدمة</th><th>الحالة</th><th>إجراء</th></tr>
+{% for t in r.queue %}<tr data-ticket-id="{{ t.pk }}" data-ticket-status="{{ t.status }}"><td><b>{{ t.number }}</b></td><td>{{ t.booking.customer.first_name|default:t.booking.customer.username|without_emoji }}{% if t.booking.is_demo %} <span class="badge st-PENDING">تجريبي</span>{% endif %}</td><td>{{ t.booking.service.name|without_emoji }}</td>
+<td><span class="badge st-{{ t.status }}">{{ t.status|ar_status }}</span></td><td><div class="row" style="margin:0">
+{% if t.status == "CALLED" %}<form class="inline" method="post" action="{% url 'ticket_action' t.pk 'start' %}">{% csrf_token %}<button class="btn sm alt">بدأ الخدمة</button></form>{% endif %}
+{% if t.status == "CALLED" or t.status == "IN_SERVICE" %}<form class="inline" method="post" action="{% url 'ticket_action' t.pk 'complete' %}">{% csrf_token %}<button class="btn sm icon-button">{% icon "check" %} أنهِ</button></form>{% endif %}
+{% if t.status == "CALLED" or t.status == "WAITING" %}<form class="inline" method="post" action="{% url 'ticket_action' t.pk 'no_show' %}">{% csrf_token %}<button class="btn sm danger">غائب</button></form>{% endif %}</div></td></tr>
+{% empty %}<tr><td colspan="5" class="empty-line">الطابور فاضي دلوقتي.</td></tr>{% endfor %}</table></div></section>
+{% empty %}<div class="card empty"><div class="big">{% icon "store" %}</div><p>لا يوجد نشاط مسجل بعد.</p><a class="btn" href="{% url 'create_business' %}">سجّل نشاطك</a></div>{% endfor %}
+</div>
+{% if upcoming %}<h2 class="sec">المواعيد القادمة</h2><div class="card table-wrap"><table><tr><th>النشاط</th><th>العميل</th><th>الخدمة</th><th>الموظف</th><th>الموعد</th></tr>{% for k in upcoming %}<tr><td>{{ k.business.name|without_emoji }}</td><td>{{ k.customer.first_name|default:k.customer.username|without_emoji }}</td><td>{{ k.service.name|without_emoji }}</td><td>{{ k.staff.name|default:"غير محدد"|without_emoji }}</td><td>{{ k.scheduled_for|date:"j/n H:i" }}</td></tr>{% endfor %}</table></div>{% endif %}
+<script>
+const statusUrl="{% url 'owner_queue_status' %}";
+async function refreshOwnerQueue(){try{const data=await(await fetch(statusUrl,{cache:"no-store",headers:{Accept:"application/json"}})).json();
+for(const section of document.querySelectorAll("[data-owner-business]")){const id=section.dataset.ownerBusiness, info=data.businesses[id]||{tickets:[],waiting:0,demo:0,total:0,bookings_today:0};
+const current=[...section.querySelectorAll("tr[data-ticket-id]")].map(row=>[Number(row.dataset.ticketId),row.dataset.ticketStatus]);
+if(JSON.stringify(current)!==JSON.stringify(info.tickets)){location.reload();return}
+for(const [key,value] of [["waiting",info.waiting],["demo",info.demo],["bookings-today",info.bookings_today||0]]){const node=section.querySelector(`[data-stat="${key}"]`);if(node)node.textContent=value}
+}}catch(e){}}
+setInterval(refreshOwnerQueue,12000);
+</script>
+ </div></div>
+{% endblock %}

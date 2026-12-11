@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load dawrak %}{% block content %}
+<div class="page-head"><h1>المستخدمين</h1></div>{% include "partials/admin_nav.html" %}
+<div class="card table-wrap"><table><tr><th>المستخدم</th><th>الاسم</th><th>الدور</th><th>الحالة</th><th></th></tr>
+{% for u in items %}<tr><td>{{ u.username|without_emoji }}</td><td>{{ u.first_name|without_emoji }}</td><td>{{ u.primary_role|without_emoji }}</td><td>{% if u.is_active %}<span class="badge st-APPROVED">نشط</span>{% else %}<span class="badge st-SUSPENDED">موقوف</span>{% endif %}</td>
+<td>{% if not u.is_superuser and u != user %}<form class="inline" method="post" action="{% url 'admin_user_toggle' u.pk %}">{% csrf_token %}<button class="btn sm {% if u.is_active %}danger{% else %}alt{% endif %}">{% if u.is_active %}إيقاف{% else %}تفعيل{% endif %}</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+{% if items.has_other_pages %}<nav class="pagination">{% if items.has_previous %}<a href="?page={{ items.previous_page_number }}">السابق</a>{% endif %}<span>صفحة {{ items.number }} من {{ items.paginator.num_pages }}</span>{% if items.has_next %}<a href="?page={{ items.next_page_number }}">التالي</a>{% endif %}</nav>{% endif %}
+{% endblock %}

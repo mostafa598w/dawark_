@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<div class="card auth"><h2>إنشاء حساب جديد</h2><p class="muted" style="text-align:center;margin-bottom:16px">في أقل من دقيقة</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">إنشاء الحساب</button></form></div>
+{% endblock %}

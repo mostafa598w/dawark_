@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load dawrak %}{% block content %}
+<div class="page-head"><h1>لوحة الإدارة</h1></div>{% include "partials/admin_nav.html" %}
+<div class="stats">{% for ic,label,n in stats %}<div class="stat"><div class="ic">{% icon ic %}</div><b>{{ n }}</b><span>{{ label }}</span></div>{% endfor %}</div>
+<h2 class="sec">أنشطة بانتظار الموافقة</h2><div class="card table-wrap"><table><tr><th>النشاط</th><th>الفئة</th><th>المالك</th><th></th></tr>
+{% for b in pending %}<tr><td>{{ b.name|without_emoji }}</td><td>{{ b.display_category_name|without_emoji }}</td><td>{{ b.owner.username|without_emoji }}</td><td><div class="row" style="margin:0">
+<form class="inline" method="post" action="{% url 'admin_business_action' b.pk 'approve' %}">{% csrf_token %}<input type="hidden" name="next" value="admin_dashboard"><button class="btn sm">اعتماد</button></form>
+<form class="inline" method="post" action="{% url 'admin_business_action' b.pk 'reject' %}">{% csrf_token %}<input type="hidden" name="next" value="admin_dashboard"><button class="btn sm danger">رفض</button></form></div></td></tr>
+{% empty %}<tr><td colspan="4" class="empty-line">لا توجد طلبات</td></tr>{% endfor %}</table></div>
+<h2 class="sec">آخر الحجوزات</h2><div class="card table-wrap"><table><tr><th>العميل</th><th>النشاط</th><th>الخدمة</th><th>الحالة</th></tr>
+{% for b in latest %}<tr><td>{{ b.customer.username|without_emoji }}</td><td>{{ b.business.name|without_emoji }}</td><td>{{ b.service.name|without_emoji }}</td><td><span class="badge st-{{ b.status }}">{{ b.status|ar_status }}</span></td></tr>{% endfor %}</table></div>
+{% endblock %}

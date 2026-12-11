@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load dawrak %}{% block content %}
+<div class="page-head"><h1>مراقبة الحجوزات</h1></div>{% include "partials/admin_nav.html" %}
+<div class="subnav"><a class="{% if not st %}on{% endif %}" href="?">الكل</a><a class="{% if st == 'CONFIRMED' %}on{% endif %}" href="?status=CONFIRMED">مؤكد</a><a class="{% if st == 'COMPLETED' %}on{% endif %}" href="?status=COMPLETED">مكتمل</a><a class="{% if st == 'CANCELLED' %}on{% endif %}" href="?status=CANCELLED">ملغي</a><a class="{% if st == 'NO_SHOW' %}on{% endif %}" href="?status=NO_SHOW">لم يحضر</a></div>
+<div class="card table-wrap"><table><tr><th>العميل</th><th>النشاط</th><th>الخدمة</th><th>النوع</th><th>الحالة</th><th>التاريخ</th></tr>
+{% for b in items %}<tr><td>{{ b.customer.username|without_emoji }}</td><td>{{ b.business.name|without_emoji }}</td><td>{{ b.service.name|without_emoji }}</td><td>{{ b.get_booking_type_display|without_emoji }}</td><td><span class="badge st-{{ b.status }}">{{ b.status|ar_status }}</span></td><td>{{ b.created_at|date:"j/n H:i" }}</td></tr>
+{% empty %}<tr><td colspan="6" class="empty-line">لا توجد حجوزات</td></tr>{% endfor %}</table></div>
+{% if items.has_other_pages %}<nav class="pagination">{% if items.has_previous %}<a href="?status={{ st }}&page={{ items.previous_page_number }}">السابق</a>{% endif %}<span>صفحة {{ items.number }} من {{ items.paginator.num_pages }}</span>{% if items.has_next %}<a href="?status={{ st }}&page={{ items.next_page_number }}">التالي</a>{% endif %}</nav>{% endif %}
+{% endblock %}

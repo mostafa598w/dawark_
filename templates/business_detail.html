@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load dawrak %}{% block content %}
+<div class="card"><div class="detail-head">{% if b.logo %}<img class="detail-logo" src="{{ b.logo.url }}" alt="شعار {{ b.name|without_emoji }}">{% else %}<div class="biz-ico">{% category_icon b.category.name b.category.icon %}</div>{% endif %}
+<div><h1 style="font-size:1.6rem">{{ b.name|without_emoji }}</h1><p class="muted" style="margin:0">{% category_icon b.display_category_name b.category.icon %} {{ b.display_category_name|without_emoji }} · {% icon "pin" %} {{ b.address|without_emoji }}</p>
+{% if b.opening_time %}<p class="muted" style="margin:0">{% icon "clock" %} {{ b.opening_time|time:"H:i" }} – {{ b.closing_time|time:"H:i" }}{% if b.phone %} · {{ b.phone|without_emoji }}{% endif %}</p>{% endif %}</div></div></div>
+<div class="stats"><div class="stat"><div class="ic">{% icon "users" %}</div><b>{{ waiting }}</b><span>في الانتظار</span></div>
+<div class="stat"><div class="ic">{% icon "clock" %}</div><b>~{{ wait_min }}</b><span>دقيقة (تقريبًا)</span></div>
+<div class="stat"><div class="ic">{% icon "star" %}</div><b>{% if b.rating %}{{ b.rating|floatformat:1 }}{% else %}—{% endif %}</b><span>التقييم</span></div></div>
+{% if can_book and services %}
+<form method="post" action="{% url 'book' b.pk %}" class="card">{% csrf_token %}<h2>احجز دورك</h2>
+{% for s in services %}<label class="opt"><input type="radio" name="service" value="{{ s.pk }}" {% if forloop.first %}checked{% endif %}><span>{{ s.name|without_emoji }} <small class="muted">· {{ s.duration_min }} دقيقة{% if s.price %} · {{ s.price|floatformat:"-2" }} ج.م{% endif %}</small></span></label>{% endfor %}
+<div class="two"><label class="opt"><input type="radio" name="mode" value="now" checked onchange="w.hidden=true">{% icon "bolt" %} ادخل الطابور الآن</label><label class="opt"><input type="radio" name="mode" value="later" onchange="w.hidden=false">{% icon "calendar" %} موعد لاحقًا</label></div>
+<div id="w" hidden><label>اختار الموعد</label><input type="datetime-local" name="when"></div>
+<button class="btn">تأكيد الحجز</button></form>
+{% elif not user.is_authenticated %}<div class="card empty"><p>سجّل دخولك عشان تحجز دورك</p><a class="btn" href="{% url 'login' %}?next={{ request.path }}">تسجيل الدخول</a></div>{% endif %}
+<h2 class="sec">الخدمات</h2><div class="card">{% for s in services %}<div class="svc"><div><b>{{ s.name|without_emoji }}</b><div class="muted">{% icon "clock" %} {{ s.duration_min }} دقيقة{% if s.price %} · {{ s.price|floatformat:"-2" }} ج.م{% endif %}</div></div></div>{% empty %}<p class="empty-line">لا توجد خدمات</p>{% endfor %}</div>
+<h2 class="sec">آراء العملاء</h2><div class="card">{% for r in reviews %}<div class="review"><b>{{ r.customer.first_name|default:r.customer.username|without_emoji }}</b> <span class="rate">{% icon "star" %} {{ r.rating }}</span><div class="muted">{{ r.comment|without_emoji }}</div></div>{% empty %}<p class="empty-line">لا توجد تقييمات بعد</p>{% endfor %}</div>
+{% if can_book %}<details class="card"><summary>{% icon "flag" %} الإبلاغ عن مشكلة</summary><form method="post" action="{% url 'report_business' b.pk %}">{% csrf_token %}<textarea name="message" rows="3" required placeholder="اكتب المشكلة…"></textarea><button class="btn sm" style="margin-top:8px">إرسال</button></form></details>{% endif %}
+{% endblock %}

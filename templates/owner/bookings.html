@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load dawrak %}{% block content %}
+<div class="dashboard-layout">{% include "partials/owner_business_nav.html" %}<div class="dashboard-main">
+<div class="page-head"><h1>{% icon "ticket" %} حجوزات {{ b.name|without_emoji }}</h1></div>
+<form method="get" class="booking-filter"><label for="booking-state">الحالة</label><select name="status" id="booking-state"><option value="">كل الحالات</option>{% for value,label in b.bookings.model.Status.choices %}<option value="{{ value }}" {% if state == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn sm">تصفية</button></form>
+<div class="card table-wrap"><table><tr><th>العميل</th><th>الخدمة</th><th>النوع</th><th>الموعد</th><th>الحالة</th><th></th></tr>
+{% for k in bookings %}<tr><td>{{ k.customer.first_name|default:k.customer.username|without_emoji }}{% if k.is_demo %} <span class="badge st-PENDING">تجريبي</span>{% endif %}</td><td>{{ k.service.name|without_emoji }}</td><td>{{ k.get_booking_type_display|without_emoji }}</td><td>{{ k.scheduled_for|date:"j/n H:i"|default:"—" }}</td>
+<td><span class="badge st-{{ k.status }}">{{ k.status|ar_status }}</span></td><td>
+{% if k.booking_type == "APPOINTMENT" and k.status == "CONFIRMED" %}<div class="row" style="margin:0">
+<form class="inline" method="post" action="{% url 'owner_booking_set' k.pk 'COMPLETED' %}">{% csrf_token %}<button class="btn sm">اكتمل</button></form>
+<form class="inline" method="post" action="{% url 'owner_booking_set' k.pk 'NO_SHOW' %}">{% csrf_token %}<button class="btn sm alt">لم يحضر</button></form>
+<form class="inline" method="post" action="{% url 'owner_booking_set' k.pk 'CANCELLED' %}">{% csrf_token %}<button class="btn sm danger">إلغاء</button></form></div>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="empty-line">لا توجد حجوزات</td></tr>{% endfor %}</table></div>
+{% if bookings.has_other_pages %}<nav class="pagination">{% if bookings.has_previous %}<a href="?status={{ state }}&page={{ bookings.previous_page_number }}">السابق</a>{% endif %}<span>صفحة {{ bookings.number }} من {{ bookings.paginator.num_pages }}</span>{% if bookings.has_next %}<a href="?status={{ state }}&page={{ bookings.next_page_number }}">التالي</a>{% endif %}</nav>{% endif %}
+ </div></div>
+{% endblock %}

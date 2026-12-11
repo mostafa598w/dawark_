@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load dawrak %}{% block content %}
+<form id="discover-form" class="card" style="display:flex;gap:10px;flex-wrap:wrap">
+<input name="q" value="{{ q|without_emoji }}" placeholder="ابحث عن خدمة أو نشاط…" style="flex:2;min-width:180px;margin:0">
+<select name="cat" style="flex:1;min-width:140px;margin:0"><option value="">كل الفئات</option>{% for c in categories %}<option value="{{ c.pk }}" {% if cat == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.display_name|without_emoji }}</option>{% endfor %}</select>
+<input type="hidden" name="lat" value="{{ lat|default_if_none:'' }}"><input type="hidden" name="lng" value="{{ lng|default_if_none:'' }}">
+<button class="btn sm">بحث</button><button class="btn sm alt icon-button" type="button" id="nearby-button">{% icon "pin" %} الأنشطة القريبة</button><span id="location-message" class="muted" aria-live="polite">{% if nearby %}الأقرب لموقعك ضمن 25 كم تقريباً{% endif %}</span></form>
+<p class="muted">{{ results.paginator.count }} نتيجة{% if nearby %} قريبة{% endif %}</p>
+<div class="grid">{% for b in results %}{% include "partials/biz_card.html" %}{% endfor %}</div>
+{% if not results %}<div class="card empty"><div class="big">{% icon "search" %}</div><p>مفيش نتائج مطابقة، جرّب كلمة تانية</p></div>{% endif %}
+{% if results.has_other_pages %}<nav class="pagination" aria-label="صفحات النتائج">{% if results.has_previous %}<a href="?q={{ q|urlencode }}&cat={{ cat|urlencode }}&lat={{ lat }}&lng={{ lng }}&page={{ results.previous_page_number }}">السابق</a>{% endif %}<span>صفحة {{ results.number }} من {{ results.paginator.num_pages }}</span>{% if results.has_next %}<a href="?q={{ q|urlencode }}&cat={{ cat|urlencode }}&lat={{ lat }}&lng={{ lng }}&page={{ results.next_page_number }}">التالي</a>{% endif %}</nav>{% endif %}
+<script>
+document.getElementById('nearby-button').addEventListener('click',()=>{
+ const msg=document.getElementById('location-message');
+ if(!navigator.geolocation){msg.textContent='الموقع غير متاح في هذا المتصفح';return}
+ msg.textContent='جارٍ تحديد موقعك…';
+ navigator.geolocation.getCurrentPosition(pos=>{const f=document.getElementById('discover-form');f.elements.lat.value=pos.coords.latitude;f.elements.lng.value=pos.coords.longitude;f.requestSubmit()},()=>{msg.textContent='تعذر الوصول للموقع. يمكنك السماح به من إعدادات المتصفح.'},{timeout:10000,maximumAge:300000})
+});
+</script>
+{% endblock %}

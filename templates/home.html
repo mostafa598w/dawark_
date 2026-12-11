@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load dawrak %}{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">خدمات قريبة، ووقت أهدى</span>
+    <h1>دورك يبدأ من هنا.</h1>
+    <p>اكتشف الأنشطة والخدمات حواليك، احجز موعدك أو تابع دورك لحظة بلحظة — من غير انتظار طويل.</p>
+    <form class="searchbox" action="{% url 'search' %}" role="search">
+      <input name="q" aria-label="ابحث عن نشاط أو خدمة" placeholder="مثال: عيادة أسنان، حلاق…">
+      <button class="btn" type="submit">ابحث</button>
+    </form>
+  </div>
+  <div class="hero-art" aria-hidden="true"><div class="hero-art-inner">
+    <div class="hero-art-top"><span>خدمات قريبة</span><span>على راحتك</span></div>
+    <div class="hero-art-title">احجز من مكانك</div>
+    <div class="hero-art-line"></div><div class="hero-art-line short"></div>
+    <div class="hero-art-time"><span aria-hidden="true">{% icon "check" %}</span><span>تابع دورك قبل ما تتحرك</span></div>
+  </div></div>
+</section>
+<div class="home-actions"><a class="btn sm alt" href="{% url 'search' %}">استكشف كل الأنشطة</a></div>
+<section aria-labelledby="categories-heading"><h2 class="sec" id="categories-heading">اختار حسب الخدمة</h2>
+<div class="chips">{% for c in categories %}<a class="chip" href="{% url 'search' %}?cat={{ c.pk }}">{% category_icon c.display_name c.icon %} {{ c.display_name|without_emoji }}<small>{{ c.n }}</small></a>{% empty %}<span class="muted">هتظهر الفئات هنا قريبًا.</span>{% endfor %}</div></section>
+<section aria-labelledby="featured-heading"><h2 class="sec" id="featured-heading">أنشطة مميزة</h2>
+<div class="grid">{% for b in featured %}{% include "partials/biz_card.html" %}{% empty %}<p class="muted">لسه مفيش أنشطة معتمدة للعرض.</p>{% endfor %}</div></section>
+<section aria-labelledby="steps-heading"><h2 class="sec" id="steps-heading">الحجز في 3 خطوات</h2>
+<div class="steps"><div class="card step"><b>١</b><span>اختار النشاط والخدمة</span></div><div class="card step"><b>٢</b><span>احجز دور فوري أو موعد</span></div><div class="card step"><b>٣</b><span>تابع دورك قبل ما تتحرك</span></div></div></section>
+{% endblock %}

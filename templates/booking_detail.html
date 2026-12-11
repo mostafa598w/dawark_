@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load dawrak %}{% block content %}
+<a class="muted" href="{% url 'customer_dashboard' %}">← حجوزاتي</a>
+{% if t %}
+<article class="card ticket" style="margin-top:12px"><div class="ticket-num"><small>رقمك</small><b>{{ t.number }}</b></div>
+<div class="ticket-info"><h2>{{ bk.business.name|without_emoji }}</h2><p class="muted" style="margin:0">{{ bk.service.name|without_emoji }}</p>
+<span id="st" class="badge st-{{ t.status }}">{{ t.status|ar_status }}</span>
+<div class="kv"><div><b id="ahead">{{ ahead }}</b><span>قدّامك</span></div><div><b id="wait">~{{ wait }}</b><span>دقيقة تقريبًا</span></div></div>
+<div class="progress"><i id="bar" style="width:{{ progress }}%"></i></div>
+<p class="callout" id="called" {% if t.status != "CALLED" %}hidden{% endif %}>{% icon "bell" %} جه دورك! اتفضل على الاستقبال.</p>
+<p class="movenow" id="move" {% if not move_now %}hidden{% endif %}>{% icon "pin" %} وقت التحرك! دورك قرب، ابدأ الطريق للمكان.</p>
+<p class="hint">الوقت تقديري وبيتحدث تلقائيًا مع حركة الطابور.</p></div></article>
+{% else %}
+<div class="card"><h2>{{ bk.business.name|without_emoji }}</h2><p class="muted">{{ bk.service.name|without_emoji }}</p><div class="bigstat" style="font-size:1.8rem">{% icon "calendar" %} {{ bk.scheduled_for|date:"l j F Y — H:i" }}</div>
+<p><span class="badge st-{{ bk.status }}">{{ bk.status|ar_status }}</span></p></div>{% endif %}
+{% if can_cancel %}<form method="post" action="{% url 'cancel_booking' bk.pk %}" onsubmit="return confirm('متأكد إنك عايز تلغي الحجز؟')">{% csrf_token %}<button class="btn danger">إلغاء الحجز</button></form>{% endif %}
+{% if bk.status == "COMPLETED" and not reviewed %}<form method="post" action="{% url 'review' bk.pk %}" class="card" style="margin-top:14px">{% csrf_token %}<h3>قيّم الخدمة</h3>
+<div class="rating-options" role="radiogroup" aria-label="تقييم الخدمة"><label><input type="radio" name="rating" value="5" checked><span>{% icon "star" %} 5 — ممتاز</span></label><label><input type="radio" name="rating" value="4"><span>{% icon "star" %} 4 — جيد جدًا</span></label><label><input type="radio" name="rating" value="3"><span>{% icon "star" %} 3 — جيد</span></label><label><input type="radio" name="rating" value="2"><span>{% icon "star" %} 2 — ضعيف</span></label><label><input type="radio" name="rating" value="1"><span>{% icon "star" %} 1 — سيء</span></label></div>
+<input name="comment" placeholder="تعليق (اختياري)"><button class="btn">إرسال التقييم</button></form>{% endif %}
+{% if t and active %}<script>
+const U="{% url 'ticket_status' bk.pk %}",CUR="{{ t.status }}",$=i=>document.getElementById(i);
+async function tick(){try{const d=await(await fetch(U,{cache:"no-store"})).json();
+$('ahead').textContent=d.ahead;$('wait').textContent='~'+d.wait;$('bar').style.width=d.progress+'%';
+$('st').textContent=d.label;$('st').className='badge st-'+d.status;$('move').hidden=!d.move_now;$('called').hidden=d.status!=='CALLED';
+if(d.status!==CUR)location.reload()}catch(e){}}
+setInterval(tick,{{ poll }}*1000);</script>{% endif %}
+{% endblock %}

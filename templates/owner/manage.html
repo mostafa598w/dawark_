@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load dawrak static %}{% block content %}
+<div class="dashboard-layout">{% include "partials/owner_business_nav.html" %}<div class="dashboard-main">
+<div class="page-head"><h1>{% icon "settings" %} إدارة: {{ b.name|without_emoji }}</h1></div>
+<div class="two-col"><form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<input type="hidden" name="form" value="settings"><h2>بيانات النشاط ومواعيد العمل</h2>{{ sf.as_p }}<button class="btn">حفظ</button></form>
+<div><div class="card"><h2>{% icon "grid" %} الخدمات</h2>{% for s in services %}<div class="svc"><div><b>{{ s.name|without_emoji }}</b> <small class="muted">{{ s.duration_min }} د{% if s.price %} · {{ s.price|floatformat:"-2" }} ج{% endif %}</small>{% if not s.is_active %} <span class="badge st-CANCELLED">موقوفة</span>{% endif %}</div>
+<div class="row" style="margin:0"><a class="btn sm alt" href="?service={{ s.pk }}">تعديل</a><form class="inline" method="post" action="{% url 'service_toggle' s.pk %}">{% csrf_token %}<button class="btn sm alt">{% if s.is_active %}إيقاف{% else %}تفعيل{% endif %}</button></form>
+<form class="inline" method="post" action="{% url 'service_delete' s.pk %}" onsubmit="return confirm('حذف الخدمة؟')">{% csrf_token %}<button class="btn sm danger">حذف</button></form></div></div>{% empty %}<p class="empty-line">لا توجد خدمات</p>{% endfor %}
+{% if editing_service %}<form method="post" class="edit-form">{% csrf_token %}<input type="hidden" name="form" value="service_edit"><input type="hidden" name="service_id" value="{{ editing_service.pk }}"><h3>تعديل الخدمة</h3>{{ evf.as_p }}<button class="btn">حفظ التعديل</button></form>{% endif %}
+<form method="post" style="margin-top:14px">{% csrf_token %}<input type="hidden" name="form" value="service"><h3>إضافة خدمة</h3>{{ svf.as_p }}<button class="btn">إضافة</button></form></div>
+<div class="card"><h2>{% icon "users-round" %} الموظفين</h2>{% for s in staff %}<div class="svc"><div><b>{{ s.name|without_emoji }}</b> <small class="muted">{{ s.job_title|without_emoji }}</small> {% if not s.is_active %}<span class="badge st-CANCELLED">غير نشط</span>{% endif %}<div class="muted">الخدمات: {% for service in s.services.all %}{{ service.name|without_emoji }}{% if not forloop.last %}، {% endif %}{% empty %}كل الخدمات{% endfor %}</div></div>
+<div class="row"><form class="inline" method="post" action="{% url 'staff_toggle' s.pk %}">{% csrf_token %}<button class="btn sm alt">{% if s.is_active %}إيقاف{% else %}تفعيل{% endif %}</button></form><a class="btn sm alt" href="?staff={{ s.pk }}">تعديل</a>
+<form class="inline" method="post" action="{% url 'staff_delete' s.pk %}">{% csrf_token %}<button class="btn sm danger">حذف</button></form></div></div>
+{% for slot in s.availability.all %}<div class="svc"><span>{{ slot.get_weekday_display }} · {{ slot.start_time|time:"H:i" }} - {{ slot.end_time|time:"H:i" }}</span><form method="post" action="{% url 'staff_availability_delete' slot.pk %}">{% csrf_token %}<button class="btn sm danger">حذف المواعيد</button></form></div>{% endfor %}
+{% if editing_staff.pk == s.pk %}<form method="post" class="edit-form">{% csrf_token %}<input type="hidden" name="form" value="staff_edit"><input type="hidden" name="staff_id" value="{{ s.pk }}">{{ edit_staff_form.as_p }}<button class="btn">حفظ الموظف</button></form>{% endif %}
+<form method="post" class="availability-form">{% csrf_token %}<input type="hidden" name="form" value="availability"><input type="hidden" name="staff_id" value="{{ s.pk }}"><h3>إضافة مواعيد توفر</h3>{{ availability_form.as_p }}<button class="btn sm alt">حفظ التوفر</button></form>
+{% empty %}<p class="empty-line">لا يوجد موظفين</p>{% endfor %}
+<form method="post" style="margin-top:14px">{% csrf_token %}<input type="hidden" name="form" value="staff"><h3>إضافة موظف</h3>{{ new_staff_form.as_p }}<button class="btn">إضافة</button></form></div></div></div>
+ </div></div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'core/js/business-category.js' %}" defer></script>{% endblock %}

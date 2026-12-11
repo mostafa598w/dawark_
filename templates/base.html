@@ -1,0 +1,28 @@
+{% load static dawrak %}<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f7f2">
+  <title>دورك — احجز دورك بدون انتظار</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%2328634d'/%3E%3Cpath d='M12 6v6l4 2' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/css/dawrak.css' %}">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="{% url 'home' %}" aria-label="دورك - الرئيسية"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M7 3.8 5.4 5.4M17 3.8l1.6 1.6"/></svg></span>دورك</a>
+    <nav aria-label="التنقل الرئيسي">
+      <a class="hide-m" href="{% url 'search' %}">استكشف الأنشطة</a>
+      {% if user.is_authenticated %}<a href="{% url 'home_redirect' %}">لوحتي</a>
+      <form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}<button>خروج</button></form>
+      {% else %}<a href="{% url 'login' %}">دخول</a><a class="cta" href="{% url 'register' %}">حساب جديد</a>{% endif %}
+    </nav>
+  </div>
+</header>
+<main class="wrap">{% for m in messages %}<p class="msg {{ m.tags }}" role="status">{{ m|without_emoji }}</p>{% endfor %}{% block content %}{% endblock %}</main>
+<footer><div class="wrap">دورك <span aria-hidden="true">·</span> احجز وقتك، وتابع دورك بسهولة</div></footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>
